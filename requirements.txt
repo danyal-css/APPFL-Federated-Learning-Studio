@@ -1,0 +1,4 @@
+-r requirements-gui.txt
+appfl[examples]==1.12.0
+torch
+torchvision
