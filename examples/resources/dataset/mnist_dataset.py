@@ -4,7 +4,6 @@ import torchvision
 import torchvision.transforms as transforms
 from appfl.misc.data import (
     Dataset,
-    cache_per_process,
     iid_partition,
     class_noniid_partition,
     dirichlet_noniid_partition,
@@ -46,28 +45,20 @@ def partition_train_dataset(
     else:
         raise ValueError(f"Invalid partition strategy: {partition_strategy}")
 
-
 def get_mnist(
     num_clients: int, client_id: int, partition_strategy: str = "iid", **kwargs
 ):
-    """
-    Return the MNIST dataset for a given client.
+    """Return the MNIST dataset for a given client."""
 
-    The test set and the partition are built once per process and shared by all
-    the clients created in it.
-    :param num_clients: total number of clients
-    :param client_id: the client id
-    """
-    # Get the download directory for dataset
     dir = os.getcwd() + "/datasets/RawData"
 
-    test_dataset = cache_per_process("mnist_dataset.test", load_test_dataset, dir=dir)
-    train_datasets = cache_per_process(
-        "mnist_dataset.train",
-        partition_train_dataset,
+    test_dataset = load_test_dataset(dir)
+
+    train_datasets = partition_train_dataset(
         dir=dir,
         num_clients=num_clients,
         partition_strategy=partition_strategy,
         **kwargs,
     )
+
     return train_datasets[client_id], test_dataset
