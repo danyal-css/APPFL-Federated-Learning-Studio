@@ -1,0 +1,20 @@
+[server]
+port = 8501
+headless = false
+runOnSave = false
+# The training subprocess writes into outputs/ - do not watch it
+folderWatchBlacklist = ["outputs", "examples", "src", "docs", "simulation", "tests"]
+
+[browser]
+gatherUsageStats = false
+
+[theme]
+base = "light"
+primaryColor = "#4F46E5"
+backgroundColor = "#F6F7FB"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#0F172A"
+font = "sans-serif"
+
+[client]
+toolbarMode = "minimal"
