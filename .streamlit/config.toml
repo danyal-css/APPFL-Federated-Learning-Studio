@@ -1,6 +1,6 @@
 [server]
 port = 8501
-headless = false
+headless = true
 runOnSave = false
 # The training subprocess writes into outputs/ - do not watch it
 folderWatchBlacklist = ["outputs", "examples", "src", "docs", "simulation", "tests"]
