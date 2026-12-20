@@ -25,13 +25,18 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-from backend.paths import ensure_output_dirs  # noqa: E402
-from backend import training_manager, metrics_manager  # noqa: E402
-from gui.components import inject_css, esc, fmt_num  # noqa: E402
-from gui import (  # noqa: E402
-    dashboard, dataset_page, clients_page, configuration_page,
-    training_page, visualization_page, results_page,
-)
+try:
+    from backend.paths import ensure_output_dirs
+    from backend import training_manager, metrics_manager
+    from gui.components import inject_css, esc, fmt_num
+    from gui import (
+        dashboard, dataset_page, clients_page, configuration_page,
+        training_page, visualization_page, results_page,
+    )
+except Exception as e:
+    st.error("Application startup failed")
+    st.exception(e)
+    st.stop()
 
 ensure_output_dirs()
 inject_css()
