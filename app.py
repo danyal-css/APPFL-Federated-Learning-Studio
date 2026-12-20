@@ -1,3 +1,4 @@
+
 """
 APPFL Federated Learning Studio
 ================================
@@ -36,22 +37,122 @@ from gui import (  # noqa: E402
 ensure_output_dirs()
 inject_css()
 
+
+# --------------------------------------------------
+# MPI Diagnostics Page
+# --------------------------------------------------
+
+def mpi_diagnostics():
+    import subprocess
+
+    st.title("MPI Diagnostics")
+    st.write("Check MPI installation and distributed execution on Streamlit Cloud.")
+
+    st.info("Click the button below to execute the MPI diagnostic script.")
+
+    if st.button("Run MPI Test", type="primary"):
+        with st.spinner("Running MPI test..."):
+            try:
+                result = subprocess.run(
+                    [sys.executable, str(ROOT / "mpi_check.py")],
+                    capture_output=True,
+                    text=True,
+                    timeout=90,
+                    cwd=str(ROOT),
+                )
+
+                st.subheader("Test Output")
+                st.code(result.stdout or "No output received.")
+
+                if result.stderr:
+                    st.subheader("Error Output")
+                    st.code(result.stderr)
+
+                if result.returncode == 0:
+                    st.success("MPI diagnostic script finished successfully.")
+                else:
+                    st.error(
+                        f"MPI diagnostic script failed. "
+                        f"Return code: {result.returncode}"
+                    )
+
+            except subprocess.TimeoutExpired:
+                st.error("MPI test timed out after 90 seconds.")
+
+            except Exception as e:
+                st.error(f"MPI diagnostic error: {e}")
+
+
+# --------------------------------------------------
+# Navigation Pages
+# --------------------------------------------------
+
 pages = {
     "Overview": [
-        st.Page(dashboard.render, title="Dashboard", icon=":material/space_dashboard:", url_path="dashboard", default=True),
+        st.Page(
+            dashboard.render,
+            title="Dashboard",
+            icon=":material/space_dashboard:",
+            url_path="dashboard",
+            default=True,
+        ),
     ],
     "Setup": [
-        st.Page(dataset_page.render, title="Datasets", icon=":material/dataset:", url_path="datasets"),
-        st.Page(clients_page.render, title="Clients", icon=":material/devices:", url_path="clients"),
-        st.Page(configuration_page.render, title="Configuration", icon=":material/tune:", url_path="configuration"),
+        st.Page(
+            dataset_page.render,
+            title="Datasets",
+            icon=":material/dataset:",
+            url_path="datasets",
+        ),
+        st.Page(
+            clients_page.render,
+            title="Clients",
+            icon=":material/devices:",
+            url_path="clients",
+        ),
+        st.Page(
+            configuration_page.render,
+            title="Configuration",
+            icon=":material/tune:",
+            url_path="configuration",
+        ),
     ],
     "Run": [
-        st.Page(training_page.render, title="Training Control Center", icon=":material/rocket_launch:", url_path="training"),
-        st.Page(visualization_page.render, title="Live Visualization", icon=":material/monitoring:", url_path="visualization"),
-        st.Page(results_page.render, title="Results & Reports", icon=":material/assessment:", url_path="results"),
+        st.Page(
+            training_page.render,
+            title="Training Control Center",
+            icon=":material/rocket_launch:",
+            url_path="training",
+        ),
+        st.Page(
+            visualization_page.render,
+            title="Live Visualization",
+            icon=":material/monitoring:",
+            url_path="visualization",
+        ),
+        st.Page(
+            results_page.render,
+            title="Results & Reports",
+            icon=":material/assessment:",
+            url_path="results",
+        ),
+    ],
+    "System": [
+        st.Page(
+            mpi_diagnostics,
+            title="MPI Diagnostics",
+            icon=":material/terminal:",
+            url_path="mpi-diagnostics",
+        ),
     ],
 }
+
 nav = st.navigation(pages, position="hidden")
+
+
+# --------------------------------------------------
+# Sidebar
+# --------------------------------------------------
 
 with st.sidebar:
     st.markdown(
@@ -60,17 +161,25 @@ with st.sidebar:
         <div class="sb-sub">Powered by APPFL 1.12</div></div></div>""",
         unsafe_allow_html=True,
     )
+
     for group, group_pages in pages.items():
-        st.markdown(f'<div class="sb-group">{group}</div>', unsafe_allow_html=True)
+        st.markdown(
+            f'<div class="sb-group">{group}</div>',
+            unsafe_allow_html=True,
+        )
+
         for pg in group_pages:
             st.page_link(pg, label=pg.title, icon=pg.icon)
+
 
 @st.fragment(run_every=3)
 def sidebar_status():
     active = training_manager.get_active_experiment()
+
     if active:
         s = training_manager.get_status(active)
         g = s.get("global", {}) or {}
+
         st.markdown(
             f"""<div class="sb-run"><b>● Training running</b><br>{esc(active)}<br>
             Round {s.get('current_round', 0)}/{s.get('total_rounds', '?')} ·
@@ -79,16 +188,25 @@ def sidebar_status():
         )
     else:
         n = len(metrics_manager.list_experiments())
-        st.markdown(f'<div class="sb-run"><b>No training running</b><br>{n} experiment(s) in history</div>',
-                    unsafe_allow_html=True)
+
+        st.markdown(
+            f'<div class="sb-run"><b>No training running</b><br>{n} experiment(s) in history</div>',
+            unsafe_allow_html=True,
+        )
 
 
 with st.sidebar:
     sidebar_status()
+
     st.markdown(
         '<div style="font-size:.72rem;opacity:.6;margin-top:1rem">© danyal-css · '
         'APPFL-Federated-Learning-Studio<br>Built on APPFL (Argonne National Laboratory, MIT License)</div>',
         unsafe_allow_html=True,
     )
+
+
+# --------------------------------------------------
+# Run Selected Page
+# --------------------------------------------------
 
 nav.run()
